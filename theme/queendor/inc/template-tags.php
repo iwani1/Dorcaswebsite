@@ -83,7 +83,7 @@ function qd_product_card( $product, $eager = false ) {
 	$alt     = qd_product_alt_image( $product );
 	$img_att = $eager ? array( 'loading' => 'eager', 'fetchpriority' => 'high' ) : array();
 	?>
-	<article class="card<?php echo $alt ? ' has-alt' : ''; ?>">
+	<article class="card<?php echo $alt ? ' has-alt' : ''; ?>" data-pid="<?php echo esc_attr( $product->get_id() ); ?>" data-img="<?php echo esc_attr( (int) $product->get_image_id() ); ?>">
 		<div class="media">
 			<a class="ph" href="<?php echo esc_url( $link ); ?>" tabindex="-1" aria-hidden="true">
 				<?php echo qd_product_image( $product, 'qd-card', $img_att ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
@@ -233,4 +233,40 @@ function qd_random_term_image( $term, &$used ) {
 		}
 	}
 	return $fallback;
+}
+
+/** Compact image record for the homepage shuffle: id, src, srcset. */
+function qd_img_record( $id, $size = 'qd-card' ) {
+	$id = (int) $id;
+	if ( ! $id ) {
+		return null;
+	}
+	$src = wp_get_attachment_image_url( $id, $size );
+	if ( ! $src ) {
+		return null;
+	}
+	return array( 'i' => $id, 's' => $src, 'ss' => (string) wp_get_attachment_image_srcset( $id, $size ) );
+}
+
+/** Image records for a category's products (random order), for the homepage shuffle. */
+function qd_term_image_pool( $term, $limit = 12 ) {
+	$own = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+	if ( $own ) {
+		return array(); // a chosen category image is never shuffled
+	}
+	$out = array();
+	foreach ( wc_get_products( array( 'limit' => $limit, 'status' => 'publish', 'category' => array( $term->slug ), 'orderby' => 'rand', 'visibility' => 'catalog' ) ) as $p ) {
+		foreach ( qd_product_photo_ids( $p ) as $id ) {
+			$r = qd_img_record( $id );
+			if ( $r ) {
+				$out[] = $r;
+			}
+		}
+	}
+	return $out;
+}
+
+/** Every photo of a product: main image first, then its gallery. */
+function qd_product_photo_ids( $product ) {
+	return array_values( array_unique( array_filter( array_map( 'intval', array_merge( array( $product->get_image_id() ), $product->get_gallery_image_ids() ) ) ) ) );
 }

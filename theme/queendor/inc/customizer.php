@@ -14,7 +14,7 @@ function qd_defaults() {
 		'announcement'    => "Delivery across Ghana · Greater Accra in 1–2 working days · Pay by card or mobile money",
 		'hero_kicker'     => 'Every symbol already means something',
 		'hero_heading'    => 'Adinkra jewellery, hand-finished in Accra',
-		'hero_text'       => 'Necklaces, earrings, rings and gift sets in gold plate and brass, each carrying a symbol with a meaning. Delivered across Ghana.',
+		'hero_text'       => 'Necklaces, earrings, rings and gift sets, each carrying a symbol with a meaning. Delivered across Ghana.',
 		'hero_image'      => 0,
 		'hero_cta'        => 'Shop the collection',
 		'hero_cta2'       => 'Find a gift',

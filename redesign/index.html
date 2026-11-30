@@ -1,0 +1,456 @@
+<title>Queen Dor's Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a proposal a business owner reads, then acts on
+   IDEA a jeweller's appraisal sheet: the verdict first, then the evidence, line by line
+   PICTURE a scorecard chart: three concepts across twelve criteria, dots on one scale
+   COLOUR white / near-black, each concept keeps its own colour: A gold, B oxblood, C palm green
+   TYPE Cormorant Garamond for the brand name only, Hanken Grotesk for everything else
+   LAYOUT laptop: verdict + figures left, scorecard right; phone: verdict, scorecard, figures */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FFFFFF,#141311);--ink:light-dark(#191714,#F1ECE4);
+  --ink2:light-dark(#5E574E,#B5AC9F);--rule:light-dark(#E6E1D8,#33302B);--soft:light-dark(#F7F4EF,#1D1B18);
+  --a:light-dark(#8A6A2F,#D7B574);--b:light-dark(#8B2A1F,#E8806F);--c:light-dark(#1E4636,#7FC4A3);
+  --hi:light-dark(#1E4636,#7FC4A3);--bad:light-dark(#A3312A,#F08A80);--warn:light-dark(#8A5A00,#E6B65C);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
+h1{font-size:clamp(2rem,4.4vw,3.2rem);overflow-wrap:anywhere}
+h2{font-size:clamp(1.5rem,2.6vw,2.1rem);margin-bottom:10px}
+h3{font-size:1.15rem;margin-bottom:6px}
+p{margin:0 0 .9em}
+a{color:inherit}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:1.3rem;letter-spacing:0}
+.muted{color:var(--ink2)}
+.small{font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-block:14px}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.top nav a{text-decoration:none}.top nav a:hover{text-decoration:underline}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
+.verdict{font-size:1.15rem;max-width:34em}
+.verdict b{font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:18px;margin-top:22px;border-top:1px solid var(--rule);padding-top:18px}
+.figs b{display:block;font-size:clamp(1.35rem,2.4vw,1.7rem);font-weight:700;letter-spacing:-.02em}
+.figs span{font-size:14px;color:var(--ink2)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-radius:4px}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn i{width:10px;height:10px;border-radius:50%;display:inline-block}
+/* scorecard */
+.score{border:1px solid var(--rule);padding:18px 18px 10px}
+.score-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.key{display:flex;gap:14px;font-size:14px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.sc-row{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--rule)}
+.sc-row>span{font-size:14px}
+.track{position:relative;height:22px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--rule)}
+.track .tk{position:absolute;top:4px;bottom:4px;width:1px;background:var(--rule)}
+.track .dot{position:absolute;top:5px;transform:translateX(-50%);border:2px solid var(--bg)}
+.sc-axis{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:12px;font-size:13px;color:var(--ink2);padding-top:4px}
+.sc-axis div{display:flex;justify-content:space-between}
+.sc-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;border-top:1.5px solid var(--ink);padding-top:10px}
+.sc-tot b{font-size:1.5rem;display:block}
+.sc-tot span{font-size:13px;color:var(--ink2)}
+/* concept cards */
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cc{display:grid;gap:12px;align-content:start}
+.cc .shot{position:relative;border:1px solid var(--rule);overflow:hidden;aspect-ratio:16/10;background:var(--soft)}
+.cc .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cc .phone{position:absolute;right:10px;bottom:-30px;width:28%;border:3px solid #111;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.cc .phone img{width:100%;height:auto;display:block}
+.cc h3{display:flex;align-items:center;gap:8px;font-size:1.25rem}
+.sw{display:flex;gap:4px}
+.sw i{width:26px;height:26px;border:1px solid var(--rule)}
+.cc ul{margin:0;padding-left:18px;font-size:15px}
+.cc .open{font-weight:600}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;font-size:14px;color:var(--ink2);border-bottom:1.5px solid var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sev{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.s1{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.s2{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.s3{background:var(--soft);color:var(--ink2)}
+.ok{color:var(--hi);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.panel{background:var(--soft);padding:18px 20px}
+.panel h3{margin-bottom:8px}
+.panel ol,.panel ul{margin:0;padding-left:18px}
+.flow{list-style:none;padding:0;margin:10px 0 0;counter-reset:s}
+.flow li{position:relative;padding:0 0 10px 30px;font-size:15px;counter-increment:s}
+.flow li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center}
+.sitemap{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px}
+.sitemap div{border-top:3px solid var(--ink);padding-top:8px;font-size:15px}
+.sitemap b{display:block;margin-bottom:4px}
+.sitemap span{display:block;color:var(--ink2)}
+.vs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.vs div{background:var(--bg);padding:14px}
+.vs b{display:block;font-size:1.5rem}
+.vs span{font-size:13px;color:var(--ink2)}
+.vs .h{background:var(--soft);font-weight:600;font-size:14px}
+.note{border-left:3px solid var(--ink);padding:6px 0 6px 14px;font-size:15px;color:var(--ink2);margin:14px 0}
+.gantt{display:grid;gap:4px}
+.g-row{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.g-bar{position:relative;height:18px;background:var(--soft)}
+.g-bar i{position:absolute;top:0;bottom:0;background:var(--a)}
+.g-axis{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:12px;font-size:12px;color:var(--ink2)}
+.g-axis div{display:flex;justify-content:space-between}
+.check{columns:2;column-gap:40px;padding-left:0;list-style:none}
+.check li{break-inside:avoid;padding:6px 0 6px 26px;position:relative;font-size:15px;border-bottom:1px solid var(--rule)}
+.check li::before{content:"";position:absolute;left:0;top:10px;width:14px;height:14px;border:1.5px solid var(--ink);border-radius:2px}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:980px){.concepts,.three{grid-template-columns:1fr}.cc .shot{aspect-ratio:16/9}}
+@media(max-width:860px){.first,.two{grid-template-columns:1fr}.vs{grid-template-columns:1fr 1fr}.check{columns:1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 8px 8px 0}.sc-row,.sc-axis{grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.sc-row>span{font-size:13px}.g-row,.g-axis{grid-template-columns:minmax(0,8em) minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--ink2);font-weight:600;flex:none;max-width:40%}}
+</style>
+
+<div class="band" style="padding-block:0"><div class="in top">
+  <span><span class="brand">Queen Dor's</span> <span class="muted small">· website redesign proposal · 30 Nov 2026</span></span>
+  <nav aria-label="Sections"><a href="#audit">Audit</a><a href="#ux">UX strategy</a><a href="#concepts">Concepts</a><a href="#tech">Technical</a><a href="#eval">Evaluation</a><a href="#plan">Plan & cost</a></nav>
+</div></div>
+
+<header class="band"><div class="in first">
+  <div>
+    <h1>Three redesigns for Queen Dor's, and which one to build</h1>
+    <p class="verdict" style="margin-top:16px"><b>Build Concept A, Minimal Luxury, on the existing WooCommerce store.</b> Add Concept C's gift finder and shop-by-meaning, and use Concept B's editorial spreads for the Symbols pages and campaigns. A scores highest overall (101 of 120), keeps the brand people already recognise, and is the cheapest to build and maintain. Before any of that, fix the product photos and listings: no theme can make a ring sell with a necklace in its photo.</p>
+    <div class="btns">
+      <a class="btn" href="concept-a/index.html"><i style="background:var(--a)"></i>Open Concept A</a>
+      <a class="btn" href="concept-b/index.html"><i style="background:var(--b)"></i>Open Concept B</a>
+      <a class="btn" href="concept-c/index.html"><i style="background:var(--c)"></i>Open Concept C</a>
+    </div>
+    <div class="figs">
+      <div><b>133 → ~18</b><span>requests on the homepage, live site vs prototypes</span></div>
+      <div><b>2.9 MB → 0.4 MB</b><span>homepage weight on desktop</span></div>
+      <div><b>~US$11.7k</b><span>estimated production build, ±25%</span></div>
+      <div><b>10–12 weeks</b><span>from sign-off to launch</span></div>
+    </div>
+  </div>
+  <section class="score" aria-labelledby="sc-h">
+    <div class="score-hd"><h2 id="sc-h" style="font-size:1.15rem;margin:0">A leads or ties on seven of twelve criteria</h2>
+      <div class="key"><span><i class="dot" style="background:var(--a)"></i>A Minimal Luxury</span><span><i class="dot" style="background:var(--b)"></i>B Editorial</span><span><i class="dot" style="background:var(--c)"></i>C Boutique</span></div></div>
+    <div id="scorecard"></div>
+    <div class="sc-axis"><span></span><div><span>1 · weak</span><span>5</span><span>10 · strong</span></div></div>
+    <div class="sc-tot" id="totals"></div>
+    <p class="small muted" style="margin:10px 0 0">For complexity and cost, a higher score means simpler or cheaper. Reasons for every score are in the <a href="#eval">evaluation</a>.</p>
+  </section>
+</div></header>
+
+<section class="band" id="concepts" style="background:var(--soft)"><div class="in">
+  <h2>The three concepts are working prototypes</h2>
+  <p class="muted" style="max-width:52em">All three use the same 14 products, prices, policies and photos from the live store, so the only difference is the design. In each you can browse, filter, search by meaning, pick a ring size, add to the bag, change quantities, remove items, apply a code and complete a validated checkout. Payment is never simulated: checkout ends on a prototype confirmation.</p>
+  <div class="concepts" id="cards" style="margin-top:24px"></div>
+</div></section>
+
+<section class="band" id="audit"><div class="in">
+  <h2>Phase 1 · The live site has a strong voice and weak product data</h2>
+  <p class="muted" style="max-width:52em">Audited 30 November 2026 through the store's WooCommerce data and a Playwright browser run on desktop (1440px) and mobile (390px). The copy is the best asset: every symbol already means something, and the site says so. The problems are in what shoppers see next to that copy.</p>
+  <div class="two" style="margin:22px 0 28px">
+    <figure style="margin:0"><img src="assets/shots/live-desktop.webp" alt="The current Queen Dor's homepage: a gold Sankofa necklace hero with symbol tabs" style="width:100%;border:1px solid var(--rule)" loading="lazy"><figcaption class="small muted" style="margin-top:6px">Live homepage today (Luxrio child theme + Elementor).</figcaption></figure>
+    <div class="vs" aria-label="Live site vs prototypes, homepage">
+      <div class="h">Homepage</div><div class="h">Live</div><div class="h">Prototypes</div><div class="h">Target</div>
+      <div>Requests</div><div><b>133</b><span>57 scripts, 47 CSS</span></div><div><b>17–21</b></div><div><b>&lt; 40</b><span>with Woo + Paystack</span></div>
+      <div>Weight</div><div><b>2.9 MB</b><span>desktop · 1.9 MB phone</span></div><div><b>0.35–0.4 MB</b></div><div><b>&lt; 1 MB</b></div>
+      <div>LCP (lab)</div><div><b>3.0 s</b><span>desktop · 2.3 s phone</span></div><div><b>&lt; 0.5 s</b><span>local server</span></div><div><b>≤ 2.5 s</b><span>p75, field</span></div>
+    </div>
+  </div>
+  <p class="note">Live figures are a single lab run from a cloud container, not field data. Prototype figures are from a local server, so they show page weight and request count fairly but flatter load time. Field Core Web Vitals need Search Console or CrUX data after launch.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Severity</th><th>Finding</th><th>Evidence</th><th>Fix</th></tr></thead>
+    <tbody id="audit-rows"></tbody>
+  </table></div>
+  <h3 style="margin-top:28px">What works and should survive the redesign</h3>
+  <ul style="max-width:56em">
+    <li>A clear brand line, “Adinkra jewellery, hand-finished in Accra”, and meaning-led product copy that no competitor can copy.</li>
+    <li>Paystack with card and all three mobile-money networks, guest checkout, and prices in cedis.</li>
+    <li>Honest, specific policies: Accra ₵50 in 1–2 days, regions ₵80 in 2–4, free pickup in Haatso, 7-day exchange.</li>
+    <li>A wholesale offer (50% of retail, six per style) that is easy to find.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="ux" style="background:var(--soft)"><div class="in">
+  <h2>Phase 2 · Design for the gift, then the wearer, then the collector</h2>
+  <p class="muted" style="max-width:52em">The catalogue is small (14 sellable pieces once the placeholder watches are fixed) and most items cost ₵130–₵320, so the job is not navigating a huge range. It is helping someone choose the right meaning, trust the piece, and know when it will arrive.</p>
+  <div class="three" style="margin-top:20px">
+    <div class="panel"><h3>The gift buyer</h3><p class="small muted">Needs a suitable gift fast, wants to know delivery and returns, cares about the box.</p>
+      <ol class="flow"><li>Home: “Find a gift” or the gift finder</li><li>Gift sets, filtered by budget</li><li>Product: meaning, “arrives boxed”, Accra 1–2 days</li><li>Bag: gift note, price left out</li><li>Checkout: MoMo first, pickup option</li></ol>
+      <p class="small"><b>Barrier today:</b> no gift route on the homepage and delivery information lives on a separate page.</p></div>
+    <div class="panel"><h3>The fashion-conscious shopper</h3><p class="small muted">Arrives from Instagram, on a phone, compares pieces and judges the photos.</p>
+      <ol class="flow"><li>Instagram link to a product or collection</li><li>Several photos, zoom, worn on the body</li><li>Filter by symbol, material, price</li><li>“Wear it with” pairing</li><li>Quick add, sticky bag</li></ol>
+      <p class="small"><b>Barrier today:</b> one photo per product, and several photos show the wrong item.</p></div>
+    <div class="panel"><h3>The returning collector</h3><p class="small muted">Knows the brand, wants new pieces first and a quick reorder.</p>
+      <ol class="flow"><li>“New pieces, first” email (MailPoet)</li><li>New in the studio, on the homepage</li><li>Recently viewed and wishlist</li><li>Saved details at checkout</li><li>Proposed: a collector's card after a set number of orders (not offered today)</li></ol>
+      <p class="small"><b>Barrier today:</b> no reviews or post-purchase follow-up, and “New” isn't marked anywhere.</p></div>
+  </div>
+  <h3 style="margin-top:32px">Information architecture</h3>
+  <div class="sitemap" style="margin-top:12px">
+    <div><b>Shop</b><span>All · Necklaces · Earrings · Bracelets · Rings · Sets & gifts</span><span>Watches once the products are real</span></div>
+    <div><b>Symbols</b><span>An index, then one page per symbol: /symbols/sankofa/ lists its meaning and every piece that carries it</span></div>
+    <div><b>Gifts</b><span>Gift finder · by occasion · by budget · gift sets</span></div>
+    <div><b>About & wholesale</b><span>Studio story · Wholesale application</span></div>
+    <div><b>Help</b><span>Delivery · Returns · Size guide · FAQs · Contact</span></div>
+    <div><b>Account</b><span>Orders · Wishlist · Saved addresses</span></div>
+  </div>
+  <h3 style="margin-top:32px">Conversion strategy</h3>
+  <div class="two" style="margin-top:8px">
+    <ul style="margin:0">
+      <li><b>Delivery on every product page</b>, above the fold, with the cost and days for Accra and the regions.</li>
+      <li><b>Meaning as navigation</b>: shop by what you want to say (patience, faith, heritage), not only by category.</li>
+      <li><b>Mobile money named first</b> in checkout, and the Paystack reassurance next to the button.</li>
+      <li><b>Pairings and sets</b> on product pages (“often given together”) to lift order value honestly.</li>
+    </ul>
+    <ul style="margin:0">
+      <li><b>Ring size handled before the bag</b>: required size choice, an inline size guide, “between sizes, size up”.</li>
+      <li><b>Real reviews</b>: ask verified buyers after delivery; show nothing until they exist.</li>
+      <li><b>“New” badges and a new-in email</b> for the returning collector.</li>
+      <li><b>Short checkout</b>: one page, guest by default, Ghana Post GPS or landmark instead of a postcode.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="system-detail"><div class="in">
+  <h2>Phase 3–4 · How each concept handles the same five pages</h2>
+  <p class="muted">Every concept has a design-system page inside the demo (colour, type, controls, cards, motion). Below is how each one treats the core shopping pages.</p>
+  <div class="scroll" style="margin-top:14px"><table class="stack">
+    <thead><tr><th style="width:14%">Page</th><th><span class="dot" style="background:var(--a)"></span> A · Minimal Luxury</th><th><span class="dot" style="background:var(--b)"></span> B · Editorial Glamour</th><th><span class="dot" style="background:var(--c)"></span> C · Contemporary Boutique</th></tr></thead>
+    <tbody id="pages-rows"></tbody>
+  </table></div>
+  <div class="three" style="margin-top:24px" id="pdp-shots"></div>
+</div></section>
+
+<section class="band" id="tech" style="background:var(--soft)"><div class="in">
+  <h2>Phase 5 · Stay on WooCommerce and replace the theme, not the platform</h2>
+  <p style="max-width:54em">The store already runs WooCommerce with Paystack (card and all three MoMo networks), cedi pricing, MailPoet, Google, TikTok, Snapchat and Reddit catalogue feeds, and a team that knows the admin. Twenty products do not justify a headless build, and a move to Shopify would mean new monthly fees in dollars, re-connecting payments for Ghana and rebuilding every integration. The weight problem is the theme stack (Luxrio + Elementor + Redux + nine helper plugins), so that is what gets replaced.</p>
+  <div class="scroll" style="margin-top:16px"><table class="stack">
+    <thead><tr><th>Option</th><th>Fit for Queen Dor's</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Option"><b>WooCommerce + new lightweight theme</b></td><td data-l="Fit">Keeps orders, customers, Paystack and feeds; design tokens go into theme.json; templates are plain PHP and blocks with no page builder.</td><td data-l="Verdict" class="ok">Recommended</td></tr>
+      <tr><td data-l="Option">Shopify</td><td data-l="Fit">Strong hosted checkout, but Ghanaian mobile money needs a third-party gateway (to be verified), plus a platform migration and new app costs.</td><td data-l="Verdict">Not now</td></tr>
+      <tr><td data-l="Option">Headless (Next.js + Woo API)</td><td data-l="Fit">Fastest possible front end, but two systems to host and maintain, and Paystack and plugins need custom work.</td><td data-l="Verdict">Not justified at this size</td></tr>
+      <tr><td data-l="Option">Custom front end + commerce API</td><td data-l="Fit">Highest cost and risk for a 20-product store.</td><td data-l="Verdict">No</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h3>Architecture</h3>
+      <ul class="small">
+        <li><b>Front end:</b> a custom block theme (or a classic theme with WooCommerce templates). Vanilla JavaScript for the bag drawer, filters and search, under 40 KB like the prototypes. No jQuery dependency added by the theme.</li>
+        <li><b>Back end and database:</b> WooCommerce on the existing MySQL database; product attributes for Symbol, Material and Ring size drive the filters.</li>
+        <li><b>APIs:</b> WooCommerce Store API for add-to-bag and the mini-cart; REST for predictive search (or a small search index of the 20 products).</li>
+        <li><b>Hosting:</b> keep the current LiteSpeed host and LiteSpeed Cache; add the Jetpack or Cloudflare CDN for images.</li>
+        <li><b>Payments:</b> Paystack WooCommerce gateway, unchanged. No card data on the site.</li>
+        <li><b>Inventory and orders:</b> WooCommerce stock per variation (ring sizes), with “made to order” as a stock status instead of free text.</li>
+        <li><b>Accounts:</b> optional; guest checkout stays the default.</li>
+        <li><b>Analytics:</b> GA4 through MonsterInsights with e-commerce events; Search Console linked.</li>
+        <li><b>Email and CRM:</b> MailPoet for the new-in list, abandoned-bag and review-request emails.</li>
+        <li><b>Security and backup:</b> daily off-site backups, a staging copy for the build, updates applied on staging first, two-factor login for admins.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Plugins: 28 active, 16 with updates pending</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Plugin</th><th>After the rebuild</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Plugin">Elementor, Redux, Luxrio core, Max Mega Menu</td><td data-l="After">Remove; the theme does layout and the mega menu</td></tr>
+          <tr><td data-l="Plugin">Side Cart, WPC Quick View, Variation Swatches</td><td data-l="After">Remove; built into the theme</td></tr>
+          <tr><td data-l="Plugin">One Click Demo Import, WordPress Importer, Better Search Replace, both Queen Dor's fix/cleanup plugins</td><td data-l="After">Remove once their one-off jobs are done</td></tr>
+          <tr><td data-l="Plugin">WooCommerce, Paystack, AIOSEO, MailPoet, LiteSpeed Cache, MonsterInsights, Google/TikTok/Snapchat/Reddit feeds, Contact Form 7, TI Wishlist, Jetpack</td><td data-l="After">Keep, updated on staging first</td></tr>
+          <tr><td data-l="Plugin">Video Gallery for WooCommerce</td><td data-l="After">Keep only if product videos are planned</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="three" style="margin-top:28px">
+    <div><h3>SEO</h3><ul class="small"><li>Per-symbol landing pages (“Sankofa necklace Accra”) with real meanings and internal links to every piece.</li><li>Fix slugs like /adinkrahene-stacking-ring-set-3/ and /home-03/ with 301 redirects.</li><li>Delete 9 empty demo categories (Class, Classic, Modern Ring…).</li><li>Product, Offer and BreadcrumbList schema from real price and stock. No rating markup until real reviews exist.</li><li>Organization schema with the Haatso address once it is entered in WooCommerce.</li><li>Unique titles and descriptions, Open Graph images, alt text on every product photo.</li></ul></div>
+    <div><h3>Accessibility (WCAG 2.2 AA)</h3><ul class="small"><li>Built into the prototypes: skip link, semantic landmarks, one h1 per view, focus moved to the heading on navigation, visible focus rings, focus-trapped drawers closed with Esc.</li><li>Search is an ARIA combobox with arrow-key navigation; ring sizes are real radio buttons.</li><li>Form errors are inline, linked from a summary, announced, and phone numbers are checked against Ghana formats.</li><li>Contrast checked for text colours (A's gold text 5.1:1, C's terracotta button 5.0:1). Motion stops under reduced-motion.</li></ul></div>
+    <div><h3>Performance budget</h3><ul class="small"><li>LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at p75, field data.</li><li>Images as WebP at 480 and 960 px with srcset (prototypes: 12–60 KB each, from 95–540 KB originals). Hero preloaded with fetchpriority; everything else lazy.</li><li>Self-host the two font families with size-adjusted fallbacks: the only layout shift found in the prototypes (up to 0.18 in C) came from web fonts swapping on first visit; with fonts cached it was 0.</li><li>Theme JS under 40 KB; third-party pixels loaded after interaction or consent.</li></ul></div>
+  </div>
+  <p class="note">Privacy: Ghana's Data Protection Act 2012 applies; GDPR only matters if the store starts selling to the EU. Ask consent before marketing pixels (TikTok, Snapchat, Reddit, Google Ads) load, keep analytics essential-only by default, and collect nothing at checkout beyond name, phone, email and a delivery address or landmark.</p>
+</div></section>
+
+<section class="band" id="eval"><div class="in">
+  <h2>Phase 6 · A wins on business outcome, not on looks alone</h2>
+  <p class="muted" style="max-width:54em">B is the most striking and C has the most features, but the scores weight what moves revenue for a 20-product Ghanaian store selling mostly on phones: clarity, trust, speed and cost to run.</p>
+  <div class="scroll" style="margin-top:14px"><table>
+    <thead><tr><th>Criterion</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th>Why</th></tr></thead>
+    <tbody id="eval-rows"></tbody>
+  </table></div>
+  <div class="two" style="margin-top:28px">
+    <div class="panel"><h3>Why A is the best commercial choice</h3>
+      <ul class="small"><li>It looks like the brand customers already know (same fonts, colours from the product photography), so returning buyers aren't disoriented.</li><li>It is the calmest on a phone: clear buttons, delivery and returns beside “Add to bag”, a one-page checkout.</li><li>It is the cheapest to build and the easiest for the studio to keep tidy as products are added.</li><li>It serves the gift buyer best, the largest group for ₵130–₵320 symbolic jewellery.</li></ul></div>
+    <div class="panel"><h3>Weaknesses, and what to change before production</h3>
+      <ul class="small"><li>It is quiet: it relies on good photos more than B or C. A photoshoot is part of the plan, not an extra.</li><li>Discovery is thinner than C's. Add C's gift finder (as a homepage band and a /gifts/ page) and the shop-by-meaning cards.</li><li>Product pages need real multi-photo galleries; the crop views in the demo are a stand-in.</li><li>Borrow B's chapter spreads for the Symbols pages and seasonal campaigns, where a louder voice pays off.</li><li>Keep C's delivery estimator and “often given together” on product pages.</li></ul></div>
+  </div>
+  <h3 style="margin-top:28px">How success will be measured</h3>
+  <div class="two">
+    <div><p class="small">GA4 e-commerce events (view_item, add_to_cart, begin_checkout, add_payment_info, purchase), plus custom events for gift-finder use, symbol filters and search terms. Report monthly on:</p>
+      <ul class="small"><li>Conversion rate, overall and on mobile</li><li>Average order value and revenue per visitor</li><li>Bag abandonment and checkout completion (Paystack hand-off to purchase)</li><li>Product-page engagement: photo views, size-guide opens</li><li>Search and gift-finder use, and their conversion</li><li>Returning-customer rate and email sign-up rate</li></ul>
+      <p class="small muted">Take a four-week baseline on the current site before launch, so the comparison is real.</p></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Test</th><th>Hypothesis</th><th>Metric</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Test">Gift finder vs category tiles in the first band</td><td data-l="Hypothesis">Gift buyers reach a product faster</td><td data-l="Metric">Home → product click-through</td></tr>
+        <tr><td data-l="Test">Delivery block above vs below “Add to bag”</td><td data-l="Hypothesis">Knowing the cost early reduces checkout drop-off</td><td data-l="Metric">Checkout completion</td></tr>
+        <tr><td data-l="Test">Mobile money listed first vs card first</td><td data-l="Hypothesis">Most buyers pay by MoMo</td><td data-l="Metric">Payment-step completion</td></tr>
+        <tr><td data-l="Test">“Often given together” on vs off</td><td data-l="Hypothesis">Pairings raise order value without hurting conversion</td><td data-l="Metric">Average order value</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted" style="margin-top:8px">At a small shop's traffic a test may need 4–8 weeks or more to say anything; run one at a time, and where traffic is too low, compare before and after instead and treat the result as a direction, not proof. No improvement is guaranteed.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="plan" style="background:var(--soft)"><div class="in">
+  <h2>Phase 7 · About 78 working days, 10–12 weeks on the calendar</h2>
+  <p class="muted" style="max-width:56em">Assumptions: a Ghana-based team of one UI/UX designer, one WordPress/WooCommerce developer, part-time project lead and QA, and a product photographer for the shoot. Costs use a blended rate of US$150 per person-day (an assumption, so the totals scale if your rate differs). Estimates, not a quote.</p>
+  <div class="gantt" id="gantt" style="margin-top:18px"></div>
+  <div class="g-axis" style="margin-top:4px"><span></span><div id="g-axis"></div></div>
+  <div class="scroll" style="margin-top:24px"><table class="stack">
+    <thead><tr><th>Stage</th><th class="num">Days</th><th>Who</th><th>Deliverables</th><th>Depends on</th><th>Risk</th></tr></thead>
+    <tbody id="plan-rows"></tbody>
+  </table></div>
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h3>Cost by concept (production build)</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Option</th><th class="num">Days</th><th class="num">Estimate</th><th class="num">Range ±25%</th></tr></thead>
+        <tbody id="cost-rows"></tbody>
+      </table></div>
+      <p class="small muted" style="margin-top:8px">The prototypes in this proposal correspond to about 6 days of design and front-end work per concept (about US$900 each). Hosting stays as it is. Photography: about 20 products × 4 shots, typically one to two studio days, quoted separately by the photographer.</p>
+    </div>
+    <div>
+      <h3>Main risks</h3>
+      <ul class="small">
+        <li><b>Photography slips:</b> the redesign depends on it. Book the shoot in week 1.</li>
+        <li><b>Product data:</b> watch names, copied descriptions and symbol attributes need the studio's answers before content migration.</li>
+        <li><b>Elementor pages:</b> Shipping & Delivery and the homepage are built with Elementor and must be rebuilt, not converted.</li>
+        <li><b>Payments:</b> test Paystack card and every MoMo network end to end on staging with test keys, then a live ₵1 order.</li>
+        <li><b>SEO during URL changes:</b> map every old URL to a new one before launch.</li>
+        <li><b>Policy conflict:</b> made-to-order lead time is 5 working days in the FAQ and 2–3 on the delivery page. Pick one.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">Production checklist</h3>
+  <ul class="check">
+    <li>Every product has 3–5 correct photos with alt text</li><li>Watch products renamed, described and photographed, or unpublished</li><li>Set descriptions and Symbol/Material attributes corrected</li><li>Ring variations priced and stocked per size</li><li>Studio's own ring-size table replaces the standard one</li><li>Made-to-order lead time made consistent</li><li>Store address entered in WooCommerce settings</li><li>Empty demo categories deleted; redirects in place</li><li>Paystack card + MTN, Telecel, AirtelTigo tested</li><li>Shipping zones: Accra ₵50, regions ₵80, pickup free</li><li>GA4 e-commerce events firing; Search Console linked</li><li>Consent before marketing pixels</li><li>Fonts self-hosted; LCP ≤ 2.5 s on a mid-range Android</li><li>Keyboard and screen-reader pass on the checkout</li><li>Backups and staging in place; plugins updated</li><li>Review-request email after delivery</li>
+  </ul>
+</div></section>
+
+<footer class="band"><div class="in small muted">
+  <p>Prepared from the live store's data on 30 November 2026. Product names, prices, policies and photos belong to Queen Dor's Fashion House; four set descriptions in the demos are marked as draft because the live listings show another product's text. Contact the studio: +233 54 636 9625 · info@queendorfashionhouse.com.</p>
+</div></footer>
+
+<script>
+{
+const C = { a: "var(--a)", b: "var(--b)", c: "var(--c)" };
+const scores = [
+  ["Visual identity", 8, 9, 7, "B is the most distinctive; A keeps the brand people already recognise; C is friendly but closer to many boutiques."],
+  ["Premium perception", 9, 9, 6, "A and B both read as fine jewellery; C's rounded, colourful UI reads as accessible rather than luxury."],
+  ["Ease of navigation", 8, 6, 9, "C keeps search and categories always visible; B hides navigation behind a full-screen menu."],
+  ["Product discovery", 7, 6, 9, "C's gift finder, meaning cards and quick view lead; A has shop-by-meaning; B relies on browsing the edit."],
+  ["Mobile usability", 8, 6, 9, "C adds a bottom tab bar and bottom-sheet bag; B's large type and overlays cost space on a phone."],
+  ["Purchase-flow simplicity", 9, 7, 8, "A shows delivery, returns and payment beside the button and has the plainest checkout."],
+  ["Conversion potential", 8, 6, 8, "A builds trust, C drives exploration; B's mood can delay the decision."],
+  ["Performance", 9, 7, 7, "A has the least JavaScript and imagery above the fold; B's full-bleed photos and C's extra features weigh more."],
+  ["Accessibility", 9, 7, 8, "All three meet the basics; B's dark theme and large display type need more care at small sizes."],
+  ["Scalability", 8, 5, 9, "C's grid and filters handle 200 products as well as 20; B's curated mosaic needs manual art direction."],
+  ["Development complexity", 9, 5, 6, "Higher is simpler. A maps to standard WooCommerce templates; B needs bespoke layouts; C needs more scripted features."],
+  ["Implementation cost", 9, 5, 6, "Higher is cheaper. See the cost table: about 70, 90 and 85 days."]
+];
+const shot = (k, kind) => `assets/shots/concept-${k}-${kind}.webp`;
+const concepts = [
+  { k: "a", name: "A · Minimal Luxury", tag: "Quiet gold", sw: ["#F6F2EA", "#1D1915", "#7D5F27", "#221C16"], type: "Cormorant Garamond + Jost (the current fonts)",
+    pts: ["Ivory and espresso from the product photography; gold only for accents", "Split hero with the model shot, trust bar under it, mega menu with shop-by-meaning", "Product page: thumbnail gallery with hover zoom, delivery and returns beside the button", "Slide-in bag drawer; one-page checkout"] },
+  { k: "b", name: "B · Editorial Glamour", tag: "The meaning issue", sw: ["#0E0C0A", "#EEE6D8", "#7A2219", "#E3A63A"], type: "Bodoni Moda + Archivo",
+    pts: ["A magazine cover: masthead, cover lines, a symbol ticker", "One spread per symbol (Sankofa, Akoma, Adinkrahene) with its proverb", "Collection toggles between an asymmetric edit and a grid", "Full-screen menu and bag; sticky add-to-bag on phones"] },
+  { k: "c", name: "C · Contemporary Boutique", tag: "Find your symbol", sw: ["#FFFBF4", "#1E4636", "#B8492A", "#F3D27A"], type: "Young Serif + Instrument Sans",
+    pts: ["Gift finder on the first screen: occasion × meaning × budget", "Always-open predictive search and category pills with counts", "Quick view, load-more, delivery estimator, “often given together”", "Bottom tab bar and bottom-sheet bag on phones"] }
+];
+document.getElementById("cards").innerHTML = concepts.map(c => `
+  <article class="cc">
+    <a class="shot" href="concept-${c.k}/index.html" aria-label="Open ${c.name}"><img src="${shot(c.k, "desktop")}" alt="${c.name} homepage on a laptop" loading="lazy"><span class="phone"><img src="${shot(c.k, "mobile")}" alt="" loading="lazy"></span></a>
+    <h3 style="margin-top:22px"><i class="dot" style="background:${C[c.k]}"></i>${c.name}</h3>
+    <p class="muted small" style="margin:-4px 0 0">“${c.tag}” · ${c.type}</p>
+    <div class="sw" aria-label="Palette">${c.sw.map(h => `<i style="background:${h}" title="${h}"></i>`).join("")}<span class="small muted" style="margin-left:6px;align-self:center">${c.sw.join(" ")}</span></div>
+    <ul>${c.pts.map(p => `<li>${p}</li>`).join("")}</ul>
+    <p style="margin:0"><a class="open" href="concept-${c.k}/index.html">Open the demo</a> · <a href="concept-${c.k}/index.html#system">design system</a></p>
+  </article>`).join("");
+document.getElementById("pdp-shots").innerHTML = concepts.map(c => `<figure style="margin:0"><img src="${shot(c.k, "product")}" alt="${c.name} product page for the Sankofa Pendant Necklace" loading="lazy" style="width:100%;border:1px solid var(--rule)"><figcaption class="small muted" style="margin-top:6px">${c.name}: product page</figcaption></figure>`).join("");
+
+/* scorecard */
+const sc = document.getElementById("scorecard");
+const x = v => ((v - 1) / 9 * 100).toFixed(2) + "%";
+sc.innerHTML = scores.map(([n, a, b, c]) => {
+  const pts = [["a", a], ["b", b], ["c", c]];
+  const off = {}; pts.forEach(([k, v]) => { const same = pts.filter(p => p[1] === v); off[k] = same.length > 1 ? (same.findIndex(p => p[0] === k) - (same.length - 1) / 2) * 13 : 0; });
+  return `<div class="sc-row"><span>${n}</span><div class="track" role="img" aria-label="${n}: A ${a}, B ${b}, C ${c}">${[1, 5, 10].map(t => `<i class="tk" style="left:${x(t)}"></i>`).join("")}${pts.map(([k, v]) => `<i class="dot" style="left:calc(${x(v)} + ${off[k]}px);background:${C[k]}"></i>`).join("")}</div></div>`;
+}).join("");
+const tot = k => scores.reduce((s, r) => s + r[{ a: 1, b: 2, c: 3 }[k]], 0);
+document.getElementById("totals").innerHTML = ["a", "b", "c"].map(k => `<div><b style="color:${C[k]}">${tot(k)}</b><span>Concept ${k.toUpperCase()} of 120</span></div>`).join("");
+document.getElementById("eval-rows").innerHTML = scores.map(([n, a, b, c, why]) => { const mx = Math.max(a, b, c); const f = v => v === mx ? `<b>${v}</b>` : v; return `<tr><td>${n}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num">${f(c)}</td><td class="small">${why}</td></tr>`; }).join("") + `<tr><td><b>Total</b></td><td class="num"><b>${tot("a")}</b></td><td class="num"><b>${tot("b")}</b></td><td class="num"><b>${tot("c")}</b></td><td class="small">Out of 120.</td></tr>`;
+
+/* audit */
+const audit = [
+  [1, "Product photos don't match their listings", "The Duafe Statement Ring and Adinkrahene Stacking Ring Set show necklace-and-earring sets; the Five Symbols Layered Necklace shows a bracelet.", "Photograph every piece (3–5 shots) and re-assign images before launch."],
+  [1, "Five placeholder products are live", "“Watch 1” to “Watch 5” at ₵280 in a Watches category, carrying the Bese Saka bracelet's description.", "Name, describe and photograph them, or unpublish."],
+  [1, "New sets carry another product's copy", "The Sankofa, Gye Nyame, Nyame ne Hene and Ese ne Tekrema sets all show the Bese Saka description and the Symbol “Bese Saka”, Material “Brass”.", "Studio to supply copy and attributes; drafts are marked in the demos."],
+  [2, "Images without alt text", "12 of 22 homepage images, and every product image in the catalogue, have empty alt text.", "Write alt text per photo during content migration."],
+  [2, "Heavy front end", "133 requests: 57 scripts and 47 stylesheets; 2.9 MB on desktop. Lab LCP 3.0 s desktop, 2.3 s phone.", "Replace the Luxrio/Elementor/Redux stack with a lean theme."],
+  [2, "A homepage product shows a blank image", "The Gye Nyame Pendant Necklace tile in “The collection” rendered empty on desktop.", "Check lazy-loading and the image file."],
+  [2, "Conflicting made-to-order lead time", "FAQ says five working days; Shipping & Delivery says 2–3.", "Choose one and show it on the product page."],
+  [2, "Navigation splits on desktop", "Desktop main nav has only “Shop” (no categories) and repeats FAQ in two bars; mobile lists the categories.", "Mega menu with categories and symbols on desktop."],
+  [3, "No reviews and no review request", "All 20 products have 0 ratings.", "Ask verified buyers after delivery via MailPoet."],
+  [3, "Leftover demo data", "9 empty categories (Class, Classic, Classic Ring, jewelry, Modern, Modern Ring, Trending Rings, Woman Earring, Uncategorized); slugs like /home-03/ and …-ring-set-3.", "Delete and redirect."],
+  [3, "Store address is blank in WooCommerce", "General settings show country GH:AA but no street or city.", "Enter Haatso, Accra, for schema and shipping origin."],
+  [3, "Plugin debt", "28 active plugins; 16 have updates waiting; demo importers still active.", "Update on staging; remove what the theme replaces."]
+];
+document.getElementById("audit-rows").innerHTML = audit.map(([s, f, e, x]) => `<tr><td data-l="Severity"><span class="sev s${s}">${["", "High", "Medium", "Low"][s]}</span></td><td data-l="Finding"><b>${f}</b></td><td data-l="Evidence" class="small">${e}</td><td data-l="Fix" class="small">${x}</td></tr>`).join("");
+
+/* pages */
+const pages = [
+  ["Home", "Split hero (copy + model photo), trust bar, shop by piece, featured, new in, gift band, shop by meaning, studio quote, newsletter", "Magazine cover with masthead and cover lines, symbol ticker, asymmetric edit, three symbol spreads, oxblood gift band, studio letter", "Green hero with live gift finder, meaning cards, featured rail, bento categories, trust tiles, new in, story, newsletter"],
+  ["Collection", "Breadcrumbs, title and blurb, category tabs, sidebar filters (symbol, price, material, occasion), chips, sort, 3-column grid, hover detail crop", "Huge title, category links, sticky filter bar with drop-downs, Edit/Grid toggle, numbered captions", "Blush header with count, symbol quick-pills, sidebar with live counts, quick view, load more with progress"],
+  ["Product", "Thumbnail gallery + hover zoom, meaning line, size picker with guide, qty, assurance box, accordions, pairing, reviews empty state, related", "Stacked photos, sticky panel with pull quote, details as a definition list, a full-width meaning spread, sticky buy bar on phones", "Rounded gallery, info card, delivery estimator, tabs (meaning, details, delivery, care), add-both bundle"],
+  ["Bag", "Side drawer opens after add; full bag page with summary, promo code, cross-sell", "Full-screen overlay; bag page with a bone summary card", "Side sheet (bottom sheet on phones), toast with “View bag”, bag page with add-ons rail"],
+  ["Checkout", "One page: contact, delivery, method, payment, sticky summary", "Numbered sections 01–03, underlined fields, bone summary", "Step indicator, rounded fields, radio cards, sticky summary"],
+  ["Mobile", "Drawer menu, horizontal category scroll, quick-add under each card", "Full-screen menu, swipeable photo rail, sticky add-to-bag", "Bottom tab bar, search always visible, bottom sheets"]
+];
+document.getElementById("pages-rows").innerHTML = pages.map(([p, a, b, c]) => `<tr><td data-l="Page"><b>${p}</b></td><td data-l="A" class="small">${a}</td><td data-l="B" class="small">${b}</td><td data-l="C" class="small">${c}</td></tr>`).join("");
+
+/* plan */
+const plan = [
+  ["Discovery & audit", 3, 0, "Lead, designer", "Audit, analytics baseline, content inventory", "Admin access", "Missing analytics history"],
+  ["UX strategy", 3, 2, "Designer, lead", "Personas, journeys, sitemap, URL map", "Audit", "Scope creep"],
+  ["Visual direction", 4, 4, "Designer", "Chosen concept refined, tokens", "Sign-off on A", "Late feedback"],
+  ["UI design", 10, 7, "Designer", "All templates, desktop and mobile, states", "Visual direction", "Photography not ready"],
+  ["Prototype development", 6, 12, "Designer, developer", "Clickable prototype on real data", "UI design", "—"],
+  ["Front-end / theme", 20, 15, "Developer", "Theme, WooCommerce templates, JS components", "UI design", "Plugin conflicts"],
+  ["E-commerce integration", 6, 28, "Developer", "Paystack, shipping zones, MailPoet flows, wishlist, reviews", "Theme", "MoMo edge cases"],
+  ["Content migration", 7, 26, "Lead, developer, photographer", "Corrected products, photos, alt text, symbol pages", "Photo shoot, studio answers", "Data not supplied"],
+  ["SEO configuration", 3, 34, "Developer", "Redirects, schema, sitemap, titles", "Content", "Ranking dip at launch"],
+  ["Testing & QA", 6, 36, "QA, developer", "Devices, accessibility, payments, performance", "All above", "Late defects"],
+  ["Deployment", 2, 42, "Developer", "Launch, cache/CDN, monitoring", "QA sign-off", "Downtime"],
+  ["Post-launch optimisation", 8, 44, "Lead, developer", "Fixes, first A/B test, monthly report", "Launch", "Low traffic for tests"]
+];
+const totalDays = plan.reduce((s, r) => s + r[1], 0), span = 60;
+document.getElementById("gantt").innerHTML = plan.map(([n, d, st]) => `<div class="g-row"><span>${n}</span><div class="g-bar" role="img" aria-label="${n}: ${d} days starting working day ${st + 1}"><i style="left:${st / span * 100}%;width:${Math.max(d * (n.startsWith("Post") ? 1.6 : 1), 1) / span * 100}%;${n.startsWith("Post") ? "opacity:.45" : ""}"></i></div></div>`).join("");
+document.getElementById("g-axis").innerHTML = [0, 2, 4, 6, 8, 10, 12].map(w => `<span>wk ${w}</span>`).join("");
+document.getElementById("plan-rows").innerHTML = plan.map(([n, d, , who, del, dep, risk]) => `<tr><td data-l="Stage"><b>${n}</b></td><td data-l="Days" class="num">${d}</td><td data-l="Who" class="small">${who}</td><td data-l="Deliverables" class="small">${del}</td><td data-l="Depends on" class="small">${dep}</td><td data-l="Risk" class="small">${risk}</td></tr>`).join("") + `<tr><td><b>Total</b></td><td class="num"><b>${totalDays}</b></td><td colspan="4" class="small">Person-days; stages overlap, so the calendar is 10–12 weeks.</td></tr>`;
+const rate = 150, usd = n => "US$" + n.toLocaleString("en-US");
+const costs = [["Concept A as designed", 70], ["Concept B as designed", 90], ["Concept C as designed", 85], ["Recommended: A + C's finder + B's symbol pages", totalDays]];
+document.getElementById("cost-rows").innerHTML = costs.map(([n, d], i) => `<tr><td data-l="Option">${i === 3 ? `<b>${n}</b>` : n}</td><td data-l="Days" class="num">${d}</td><td data-l="Estimate" class="num">${i === 3 ? "<b>" : ""}${usd(d * rate)}${i === 3 ? "</b>" : ""}</td><td data-l="Range" class="num">${usd(Math.round(d * rate * .75 / 100) * 100)}–${usd(Math.round(d * rate * 1.25 / 100) * 100)}</td></tr>`).join("");
+}
+</script>

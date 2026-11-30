@@ -197,3 +197,40 @@ function qd_menu_tree( $location ) {
 	}
 	return $tree;
 }
+
+/**
+ * A random product photo from a category that is not already on the page.
+ * A category's own thumbnail (Products › Categories) always wins.
+ * Falls back to any photo from the category if every one is already used.
+ */
+function qd_random_term_image( $term, &$used ) {
+	$own = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+	if ( $own ) {
+		$used['images'][] = $own;
+		return $own;
+	}
+	$ids = wc_get_products( array( 'limit' => 30, 'status' => 'publish', 'category' => array( $term->slug ), 'orderby' => 'rand', 'return' => 'ids', 'visibility' => 'catalog' ) );
+	$fallback = 0;
+	foreach ( $ids as $pid ) {
+		$img = (int) get_post_thumbnail_id( $pid );
+		if ( ! $img ) {
+			continue;
+		}
+		if ( ! $fallback ) {
+			$fallback = $img;
+		}
+		if ( ! in_array( $img, $used['images'], true ) ) {
+			$used['images'][] = $img;
+			return $img;
+		}
+	}
+	// Every photo in this category is already on the page: borrow an unused one from any piece.
+	foreach ( wc_get_products( array( 'limit' => 60, 'status' => 'publish', 'orderby' => 'rand', 'return' => 'ids', 'visibility' => 'catalog' ) ) as $pid ) {
+		$img = (int) get_post_thumbnail_id( $pid );
+		if ( $img && ! in_array( $img, $used['images'], true ) ) {
+			$used['images'][] = $img;
+			return $img;
+		}
+	}
+	return $fallback;
+}

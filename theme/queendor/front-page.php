@@ -20,18 +20,65 @@ if ( ! class_exists( 'WooCommerce' ) ) {
 	return;
 }
 
-$newest   = wc_get_products( array( 'limit' => 6, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC', 'visibility' => 'catalog' ) );
-$featured = wc_get_products( array( 'limit' => 3, 'status' => 'publish', 'featured' => true, 'visibility' => 'catalog' ) );
-if ( count( $featured ) < 3 ) {
-	$ids      = array_map( function ( $p ) { return $p->get_id(); }, $featured );
-	$featured = array_merge( $featured, wc_get_products( array( 'limit' => 3 - count( $featured ), 'status' => 'publish', 'exclude' => $ids, 'orderby' => 'popularity', 'visibility' => 'catalog' ) ) );
-}
+/*
+ * Random images, never the same photo twice on the page.
+ * Every product shown and every image used is recorded in $qd_used, and each later
+ * section picks from what is left. (With page caching on, the mix changes whenever
+ * the homepage cache is rebuilt.)
+ */
+$qd_used = array( 'products' => array(), 'images' => array() );
+$qd_mark = function ( $p ) use ( &$qd_used ) {
+	$qd_used['products'][] = $p->get_id();
+	if ( $p->get_image_id() ) {
+		$qd_used['images'][] = (int) $p->get_image_id();
+	}
+};
+$qd_free = function ( $list, $n ) use ( &$qd_used, $qd_mark ) {
+	$out = array();
+	foreach ( $list as $p ) {
+		if ( count( $out ) >= $n ) {
+			break;
+		}
+		if ( in_array( $p->get_id(), $qd_used['products'], true ) || in_array( (int) $p->get_image_id(), $qd_used['images'], true ) ) {
+			continue;
+		}
+		$qd_mark( $p );
+		$out[] = $p;
+	}
+	return $out;
+};
+$qd_skip_cats = array_filter( array_map( 'trim', explode( ',', (string) qd_opt( 'hero_skip_cats' ) ) ) );
+
+// Hero: the Customizer's product/image if set, otherwise a random piece.
 $note_id = (int) qd_opt( 'hero_note_id' );
-$note    = $note_id ? wc_get_product( $note_id ) : ( $newest ? $newest[0] : null );
+$note    = $note_id ? wc_get_product( $note_id ) : null;
+if ( ! $note ) {
+	$pool = wc_get_products( array( 'limit' => 20, 'status' => 'publish', 'orderby' => 'rand', 'visibility' => 'catalog', 'stock_status' => 'instock' ) );
+	foreach ( $pool as $p ) {
+		if ( $p->get_image_id() && ! ( $qd_skip_cats && has_term( $qd_skip_cats, 'product_cat', $p->get_id() ) ) ) {
+			$note = $p;
+			break;
+		}
+	}
+}
 $hero_id = (int) qd_opt( 'hero_image' );
 if ( ! $hero_id && $note ) {
 	$hero_id = (int) $note->get_image_id();
 }
+if ( $note ) {
+	$qd_mark( $note );
+}
+if ( $hero_id ) {
+	$qd_used['images'][] = $hero_id;
+}
+
+// Featured: featured pieces in random order, topped up with other random pieces.
+$featured = $qd_free( wc_get_products( array( 'limit' => 12, 'status' => 'publish', 'featured' => true, 'orderby' => 'rand', 'visibility' => 'catalog' ) ), 3 );
+if ( count( $featured ) < 3 ) {
+	$featured = array_merge( $featured, $qd_free( wc_get_products( array( 'limit' => 20, 'status' => 'publish', 'orderby' => 'rand', 'visibility' => 'catalog' ) ), 3 - count( $featured ) ) );
+}
+// New in: the newest pieces that are not already on the page.
+$new = $qd_free( wc_get_products( array( 'limit' => 12, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC', 'visibility' => 'catalog' ) ), 3 );
 $shop      = wc_get_page_permalink( 'shop' );
 $gift_term = get_term_by( 'slug', qd_opt( 'gift_cat' ), 'product_cat' );
 $gift_url  = $gift_term ? get_term_link( $gift_term ) : $shop;
@@ -59,13 +106,11 @@ $gift_url  = $gift_term ? get_term_link( $gift_term ) : $shop;
 	</div>
 </section>
 
-<?php qd_trust_bar(); ?>
-
 <?php $cats = qd_shop_categories(); if ( $cats ) : ?>
 <section class="sec wrap" aria-labelledby="cats-h">
 	<?php qd_sec_head( __( 'Shop by piece', 'queendor' ), 'cats-h', '', $shop, __( 'All jewellery', 'queendor' ) ); ?>
 	<div class="cats" style="--n:<?php echo (int) min( 6, count( $cats ) ); ?>">
-		<?php foreach ( $cats as $t ) : $img = qd_term_image_id( $t ); ?>
+		<?php foreach ( $cats as $t ) : $img = qd_random_term_image( $t, $qd_used ); ?>
 			<a class="cat" href="<?php echo esc_url( get_term_link( $t ) ); ?>"><div class="ph"><?php echo $img ? wp_get_attachment_image( $img, 'qd-card', false, array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '(min-width: 900px) 20vw, 42vw' ) ) : ''; // phpcs:ignore ?></div><span><?php echo esc_html( $t->name ); ?></span></a>
 		<?php endforeach; ?>
 	</div>
@@ -80,11 +125,6 @@ $gift_url  = $gift_term ? get_term_link( $gift_term ) : $shop;
 <?php endif; ?>
 
 <?php
-$qd_ids  = function ( $list ) { return array_map( function ( $p ) { return $p->get_id(); }, $list ); };
-$new_ids = array_diff( $qd_ids( $newest ), $qd_ids( $featured ) );
-$new     = array_slice( array_values( array_filter( $newest, function ( $p ) use ( $new_ids ) {
-	return in_array( $p->get_id(), $new_ids, true );
-} ) ), 0, 3 );
 if ( $new ) :
 	?>
 <section class="sec wrap sec-tight" aria-labelledby="new-h">
@@ -96,7 +136,7 @@ if ( $new ) :
 <?php
 $gift_img = (int) qd_opt( 'gift_image' );
 if ( ! $gift_img && $gift_term ) {
-	$gift_img = qd_term_image_id( $gift_term );
+	$gift_img = qd_random_term_image( $gift_term, $qd_used );
 }
 ?>
 <section class="gift" aria-labelledby="gift-h">

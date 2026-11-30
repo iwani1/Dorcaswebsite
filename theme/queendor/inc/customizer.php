@@ -19,6 +19,7 @@ function qd_defaults() {
 		'hero_cta'        => 'Shop the collection',
 		'hero_cta2'       => 'Find a gift',
 		'hero_note_id'    => 0,
+		'hero_skip_cats'  => '',
 		'trust'           => "Hand-finished in Accra|Small runs from our studio in Haatso\nDelivery across Ghana|Accra ₵50 · other regions ₵80 · pickup free\n7-day exchange or refund|Unworn, in original packaging\nBoxed, ready to give|With the symbol and its meaning",
 		'gift_cat'        => 'sets-gifts',
 		'gift_image'      => 0,
@@ -73,8 +74,8 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 	$sections = array(
 		'qd_header' => array( __( 'Announcement bar', 'queendor' ), array( 'announcement' => 'text' ) ),
 		'qd_home'   => array( __( 'Homepage', 'queendor' ), array(
-			'hero_kicker' => 'text', 'hero_heading' => 'text', 'hero_text' => 'textarea', 'hero_image' => 'media', 'hero_note_id' => 'number',
-			'hero_cta' => 'text', 'hero_cta2' => 'text', 'trust' => 'textarea', 'gift_cat' => 'text', 'gift_image' => 'media', 'gift_heading' => 'text',
+			'hero_kicker' => 'text', 'hero_heading' => 'text', 'hero_text' => 'textarea', 'hero_image' => 'media', 'hero_note_id' => 'number', 'hero_skip_cats' => 'text',
+			'hero_cta' => 'text', 'hero_cta2' => 'text', 'gift_cat' => 'text', 'gift_image' => 'media', 'gift_heading' => 'text',
 			'gift_points' => 'textarea', 'story_quote' => 'textarea', 'story_text' => 'textarea', 'story_link' => 'text', 'new_days' => 'number',
 		) ),
 		'qd_news'   => array( __( 'Newsletter', 'queendor' ), array( 'news_heading' => 'text', 'news_text' => 'text', 'news_form' => 'text' ) ),
@@ -82,7 +83,8 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 		'qd_studio' => array( __( 'Studio and footer', 'queendor' ), array( 'phone' => 'text', 'email' => 'text', 'address' => 'text', 'instagram' => 'text', 'tagline_footer' => 'textarea', 'payment_line' => 'text' ) ),
 	);
 	$labels = array(
-		'hero_note_id' => __( 'Product ID shown on the hero image (0 = newest product)', 'queendor' ),
+		'hero_note_id' => __( 'Product ID shown on the hero image (0 = a random piece)', 'queendor' ),
+		'hero_skip_cats' => __( 'Never use these categories for the random hero (slugs, comma-separated, e.g. watches)', 'queendor' ),
 		'trust'        => __( 'Trust bar: one per line, "Title|Detail"', 'queendor' ),
 		'gift_cat'     => __( 'Gift category slug', 'queendor' ),
 		'gift_points'  => __( 'Gift band points, one per line', 'queendor' ),

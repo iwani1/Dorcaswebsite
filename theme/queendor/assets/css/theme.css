@@ -526,3 +526,7 @@ th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--lin
 /* WooCommerce cart/checkout blocks: product buttons inside them (cross-sells, empty-cart picks) */
 .shop-page .wp-block-button__link, .shop-page .wc-block-components-product-button__button { background: var(--ink) !important; color: var(--ivory) !important; border: 1px solid var(--ink); border-radius: var(--r); }
 .shop-page .wp-block-button__link:hover, .shop-page .wc-block-components-product-button__button:hover { background: transparent !important; color: var(--ink) !important; }
+
+/* TI Wishlist button: readable on the ivory ground */
+.tinvwl_add_to_wishlist_button, .tinvwl_add_to_wishlist-text, .tinv-wishlist .tinvwl_add_to_wishlist_button { color: var(--ink) !important; font-size: 14px; }
+.tinvwl_add_to_wishlist_button:hover .tinvwl_add_to_wishlist-text { color: var(--gold) !important; }

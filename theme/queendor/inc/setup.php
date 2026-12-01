@@ -99,3 +99,11 @@ add_action( 'enqueue_block_editor_assets', function () {
 add_filter( 'excerpt_length', function () {
 	return 28;
 } );
+
+/** Default site icon (the studio mark) until one is set in Customize › Site Identity. */
+add_action( 'wp_head', function () {
+	if ( has_site_icon() ) {
+		return;
+	}
+	echo '<link rel="icon" href="' . esc_url( QD_URI . '/assets/favicon.svg' ) . '" type="image/svg+xml">' . "\n";
+}, 2 );

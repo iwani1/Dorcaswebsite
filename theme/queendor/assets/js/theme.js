@@ -269,9 +269,22 @@
 		function missingSizes() {
 			var missing = $$("[data-qd-radios]", form).filter(function (fs) { return !fs.querySelector("input:checked"); });
 			missing.forEach(function (fs) { var er = fs.querySelector("[data-qd-size-err]"); if (er) { er.hidden = false; er.textContent = I.chooseSize; } });
-			if (missing.length) { var first = missing[0].querySelector("input:not(:disabled)"); if (first) first.focus(); }
-			return missing.length;
+			if (missing.length) { var first = missing[0].querySelector("input:not(:disabled)"); if (first) first.focus(); return missing.length; }
+			/* Swatches plugin (or plain selects): nothing chosen yet means no variation id. */
+			var vid = form.querySelector('input[name="variation_id"]');
+			if (!$$("[data-qd-radios]", form).length && vid && !parseInt(vid.value, 10)) {
+				var er = form.querySelector("[data-qd-variation-err]");
+				if (er) { er.hidden = false; er.textContent = I.chooseSize; }
+				var target = form.querySelector(".variable-item:not(.disabled), select[name^='attribute_']");
+				if (target && target.focus) target.focus();
+				return 1;
+			}
+			return 0;
 		}
+		var hideVarErr = function () { var er = form.querySelector("[data-qd-variation-err]"); if (er) er.hidden = true; };
+		form.addEventListener("change", hideVarErr);
+		/* WooCommerce and swatches plugins announce a chosen option through jQuery events, which native listeners don't hear. */
+		if (window.jQuery) window.jQuery(form).on("found_variation woocommerce_variation_has_changed", hideVarErr);
 		if (isVar) btn.addEventListener("click", function (e) { if (missingSizes()) { e.preventDefault(); e.stopPropagation(); } }, true);
 		if (!C.storeNonce) return;
 		form.addEventListener("submit", function (e) {

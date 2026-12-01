@@ -516,3 +516,13 @@ th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--lin
 .prose .card .btn, .prose .card a.btn { color: var(--ivory); }
 .prose .card a.btn:hover { color: var(--ink); }
 @media (max-width: 900px) { .prose .card a.btn { color: var(--ink); } }
+
+/* swatches plugin: visible option label, tidy help row */
+.qd-swatches table.variations th.label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: block; padding: 0 0 10px; font-size: 14px; font-weight: 500; }
+.qd-var-help { margin: 4px 0 14px; }
+.qd-var-help .hint { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.qd-var-help .err { margin-top: 6px; }
+
+/* WooCommerce cart/checkout blocks: product buttons inside them (cross-sells, empty-cart picks) */
+.shop-page .wp-block-button__link, .shop-page .wc-block-components-product-button__button { background: var(--ink) !important; color: var(--ivory) !important; border: 1px solid var(--ink); border-radius: var(--r); }
+.shop-page .wp-block-button__link:hover, .shop-page .wc-block-components-product-button__button:hover { background: transparent !important; color: var(--ink) !important; }

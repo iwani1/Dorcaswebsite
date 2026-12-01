@@ -460,3 +460,22 @@ add_filter( 'woocommerce_get_breadcrumb', function ( $crumbs ) {
 	}
 	return $crumbs;
 } );
+
+/* -------------------------------------------------------------------------
+ * When a swatches plugin draws the options: keep the label visible, and add
+ * the size guide, the sizing hint and an inline "choose a size" message.
+ * ---------------------------------------------------------------------- */
+add_filter( 'body_class', function ( $c ) {
+	if ( class_exists( 'Woo_Variation_Swatches' ) ) {
+		$c[] = 'qd-swatches';
+	}
+	return $c;
+} );
+add_action( 'woocommerce_after_variations_table', function () {
+	global $product;
+	echo '<div class="qd-var-help">';
+	if ( class_exists( 'Woo_Variation_Swatches' ) && qd_product_has_sizes( $product ) ) {
+		echo '<p class="hint">' . esc_html__( 'Between sizes? Size up. Other sizes made to order.', 'queendor' ) . ' <button type="button" class="size-guide-link" data-qd-open="size-guide">' . esc_html__( 'Size guide', 'queendor' ) . '</button></p>';
+	}
+	echo '<p class="err" data-qd-variation-err role="alert" hidden></p></div>';
+} );
